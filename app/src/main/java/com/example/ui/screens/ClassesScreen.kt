@@ -26,6 +26,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForwardIos
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Casino
 import androidx.compose.material.icons.rounded.Class
 import androidx.compose.material.icons.rounded.DeleteOutline
@@ -91,6 +92,7 @@ fun ClassesScreen(
   onUpdateClassroom: (id: String, name: String, subject: String, grade: String, colorKey: String) -> Unit,
   onDeleteClassroom: (Classroom, List<String>) -> Unit,
   onQuickOpenTool: (Int) -> Unit,
+  onOpenAiAssistant: () -> Unit = {},
   onSwitchRole: () -> Unit = {},
   onSignOut: () -> Unit,
 ) {
@@ -270,6 +272,35 @@ fun ClassesScreen(
                 icon = Icons.Rounded.Timer,
                 onClick = { onQuickOpenTool(1) },
                 modifier = Modifier.weight(1f),
+              )
+            }
+
+            Spacer(Modifier.height(10.dp))
+
+            Button(
+              onClick = onOpenAiAssistant,
+              colors = ButtonDefaults.buttonColors(
+                containerColor = ChampionshipGold,
+                contentColor = Color(0xFF2B1D00),
+              ),
+              shape = RoundedCornerShape(14.dp),
+              modifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp)
+                .testTag("teacher_open_ai_button"),
+            ) {
+              Icon(
+                imageVector = Icons.Rounded.AutoAwesome,
+                contentDescription = stringResource(R.string.cd_open_ai_assistant),
+                modifier = Modifier.size(20.dp),
+              )
+              Spacer(Modifier.width(8.dp))
+              Text(
+                text = "المساعد الذكي • توليد أسئلة وتحضير الدروس",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.ExtraBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
               )
             }
           }

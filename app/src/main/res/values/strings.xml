@@ -53,4 +53,13 @@
     <string name="student_tab_tasks">مهامي</string>
     <string name="student_tab_study">المذاكرة</string>
     <string name="student_tab_progress">إنجازاتي</string>
+    <string name="ai_assistant_title">المساعد الذكي</string>
+    <string name="ai_assistant_subtitle_teacher">تحضير الدروس وتوليد أسئلة المسابقات بمساعدة Gemini</string>
+    <string name="ai_assistant_subtitle_student">شرح مبسّط وتوليد بطاقات المراجعة بمساعدة Gemini</string>
+    <string name="ai_tab_chat">محادثة ذكية</string>
+    <string name="ai_tab_generate_quiz">توليد أسئلة</string>
+    <string name="ai_tab_generate_cards">توليد بطاقات</string>
+    <string name="cd_open_ai_assistant">فتح المساعد الذكي</string>
+    <string name="cd_send_message">إرسال الرسالة</string>
+    <string name="cd_clear_chat">مسح المحادثة</string>
 </resources>

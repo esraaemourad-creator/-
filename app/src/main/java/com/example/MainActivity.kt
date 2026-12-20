@@ -75,6 +75,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.ai.configureAppCheck
 import com.example.auth.performSignOut
 import com.example.data.AccountRole
 import com.example.data.AlTamayuzRepository
@@ -84,6 +85,7 @@ import com.example.ui.screens.AttendanceScreen
 import com.example.ui.screens.AuthScreen
 import com.example.ui.screens.ClassDetailScreen
 import com.example.ui.screens.ClassesScreen
+import com.example.ui.screens.GeminiAssistantScreen
 import com.example.ui.screens.LeaderboardScreen
 import com.example.ui.screens.RoleSelectionScreen
 import com.example.ui.screens.StudentHomeTab
@@ -104,6 +106,8 @@ import com.google.firebase.firestore.FirebaseFirestore
 class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
+    // Must run before setContent, ViewModels, or any Firebase operation.
+    configureAppCheck(this, intent)
     enableEdgeToEdge()
     setContent {
       AlTamayuzTheme {
@@ -304,16 +308,31 @@ private fun TeacherDashboardHost(
   var currentTab by remember { mutableIntStateOf(0) }
   var openedClassroomId by remember { mutableStateOf<String?>(null) }
   var initialToolIndex by remember { mutableIntStateOf(0) }
+  var showAiAssistant by remember { mutableStateOf(false) }
 
   AdaptiveDashboardScaffold(
     tabs = teacherTabs,
     currentTab = currentTab,
-    hideNavigation = openedClassroomId != null,
+    hideNavigation = openedClassroomId != null || showAiAssistant,
     snackbarHostState = snackbarHostState,
     onSelectTab = { currentTab = it },
   ) {
     val openClass = openedClassroomId?.let { id -> classrooms.firstOrNull { it.id == id } }
-    if (openClass != null) {
+    if (showAiAssistant) {
+      GeminiAssistantScreen(
+        role = AccountRole.TEACHER,
+        onBack = { showAiAssistant = false },
+        onSaveQuizQuestion = { draft ->
+          vm.createQuestion(
+            prompt = draft.prompt,
+            subject = draft.subject,
+            options = draft.options,
+            correctIndex = draft.correctIndex,
+            points = draft.points,
+          )
+        },
+      )
+    } else if (openClass != null) {
       val classStudents = allStudents.filter { it.classroomId == openClass.id }
       ClassDetailScreen(
         classroom = openClass,
@@ -359,6 +378,7 @@ private fun TeacherDashboardHost(
             initialToolIndex = toolIdx
             currentTab = 1
           },
+          onOpenAiAssistant = { showAiAssistant = true },
           onSwitchRole = onSwitchRole,
           onSignOut = onSignOut,
         )
@@ -423,15 +443,28 @@ private fun StudentDashboardHost(
   val sessions = (sessionsState as? UiState.Success)?.data.orEmpty()
 
   var currentTab by remember { mutableIntStateOf(0) }
+  var showAiAssistant by remember { mutableStateOf(false) }
 
   AdaptiveDashboardScaffold(
     tabs = studentTabs,
     currentTab = currentTab,
-    hideNavigation = false,
+    hideNavigation = showAiAssistant,
     snackbarHostState = snackbarHostState,
     onSelectTab = { currentTab = it },
   ) {
-    when (currentTab) {
+    if (showAiAssistant) {
+      GeminiAssistantScreen(
+        role = AccountRole.STUDENT,
+        onBack = { showAiAssistant = false },
+        onSaveFlashcard = { draft ->
+          vm.createFlashcard(
+            front = draft.front,
+            back = draft.back,
+            subject = draft.subject,
+          )
+        },
+      )
+    } else when (currentTab) {
       0 -> StudentHomeTab(
         studentName = studentName,
         tasksState = tasksState,
@@ -439,6 +472,7 @@ private fun StudentDashboardHost(
         sessionsState = sessionsState,
         onToggleTask = vm::toggleStudentTask,
         onOpenTab = { currentTab = it },
+        onOpenAiAssistant = { showAiAssistant = true },
         onSwitchRole = onSwitchRole,
         onSignOut = onSignOut,
       )

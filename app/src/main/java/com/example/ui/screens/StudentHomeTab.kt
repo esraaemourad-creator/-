@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Logout
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
@@ -31,6 +32,7 @@ import androidx.compose.material.icons.rounded.TaskAlt
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -81,6 +83,7 @@ fun StudentHomeTab(
   sessionsState: UiState<List<FocusSession>>,
   onToggleTask: (StudentTask) -> Unit,
   onOpenTab: (Int) -> Unit,
+  onOpenAiAssistant: () -> Unit = {},
   onSwitchRole: () -> Unit,
   onSignOut: () -> Unit,
 ) {
@@ -252,6 +255,35 @@ fun StudentHomeTab(
                 icon = Icons.Rounded.Timer,
                 onClick = { onOpenTab(2) },
                 modifier = Modifier.weight(1f),
+              )
+            }
+
+            Spacer(Modifier.height(10.dp))
+
+            Button(
+              onClick = onOpenAiAssistant,
+              colors = ButtonDefaults.buttonColors(
+                containerColor = ChampionshipGold,
+                contentColor = Color(0xFF2B1D00),
+              ),
+              shape = RoundedCornerShape(14.dp),
+              modifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp)
+                .testTag("student_open_ai_button"),
+            ) {
+              Icon(
+                imageVector = Icons.Rounded.AutoAwesome,
+                contentDescription = stringResource(R.string.cd_open_ai_assistant),
+                modifier = Modifier.size(20.dp),
+              )
+              Spacer(Modifier.width(8.dp))
+              Text(
+                text = "المساعد الذكي • شرح الدروس وبطاقات المراجعة",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.ExtraBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
               )
             }
           }
