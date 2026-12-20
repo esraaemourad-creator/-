@@ -1,0 +1,436 @@
+{
+  "entities": {
+    "Classroom": {
+      "title": "Classroom",
+      "description": "A teacher's classroom containing students, points, and attendance records",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner teacher Firebase Auth UID"
+        },
+        "name": {
+          "type": "string",
+          "description": "Classroom display name in Arabic or English"
+        },
+        "subject": {
+          "type": "string",
+          "description": "Subject taught in this classroom"
+        },
+        "gradeLevel": {
+          "type": "string",
+          "description": "Optional grade or stage label"
+        },
+        "colorKey": {
+          "type": "string",
+          "enum": ["ROYAL", "AZURE", "EMERALD", "GOLD", "CORAL", "INDIGO"],
+          "description": "Theme accent key for classroom card"
+        },
+        "studentCount": {
+          "type": "integer",
+          "description": "Cached number of students in this classroom"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set on create via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated on every write via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": ["userId", "name", "subject", "colorKey", "studentCount", "createdAt", "updatedAt"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "A student belonging to a teacher's classroom with points and stars",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner teacher Firebase Auth UID"
+        },
+        "classroomId": {
+          "type": "string",
+          "description": "Parent classroom document ID"
+        },
+        "name": {
+          "type": "string",
+          "description": "Student full name"
+        },
+        "points": {
+          "type": "integer",
+          "description": "Accumulated classroom points"
+        },
+        "stars": {
+          "type": "integer",
+          "description": "Excellence stars awarded"
+        },
+        "avatarColorKey": {
+          "type": "string",
+          "enum": ["ROYAL", "AZURE", "EMERALD", "GOLD", "CORAL", "INDIGO"],
+          "description": "Avatar badge color key"
+        },
+        "lastReason": {
+          "type": "string",
+          "description": "Optional reason for the most recent point change"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set on create via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated on every write via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": ["userId", "classroomId", "name", "points", "stars", "avatarColorKey", "createdAt", "updatedAt"]
+    },
+    "PointLog": {
+      "title": "PointLog",
+      "description": "History entry for points awarded or deducted for a student",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner teacher Firebase Auth UID"
+        },
+        "classroomId": {
+          "type": "string",
+          "description": "Classroom document ID"
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Student document ID"
+        },
+        "studentName": {
+          "type": "string",
+          "description": "Denormalized student name for display"
+        },
+        "delta": {
+          "type": "integer",
+          "description": "Point delta awarded or deducted"
+        },
+        "reason": {
+          "type": "string",
+          "description": "Reason label for the point change"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set on create via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": ["userId", "classroomId", "studentId", "studentName", "delta", "reason", "createdAt"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Daily attendance record for a single classroom keyed by classroomId_dateKey",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner teacher Firebase Auth UID"
+        },
+        "classroomId": {
+          "type": "string",
+          "description": "Classroom document ID"
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "ISO date key yyyy-MM-dd"
+        },
+        "statuses": {
+          "type": "object",
+          "description": "Map of studentId to status string (PRESENT, ABSENT, LATE, EXCUSED)"
+        },
+        "presentCount": {
+          "type": "integer",
+          "description": "Count of present students"
+        },
+        "absentCount": {
+          "type": "integer",
+          "description": "Count of absent students"
+        },
+        "lateCount": {
+          "type": "integer",
+          "description": "Count of late students"
+        },
+        "excusedCount": {
+          "type": "integer",
+          "description": "Count of excused students"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set on create via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated on every write via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": ["userId", "classroomId", "dateKey", "statuses", "presentCount", "absentCount", "lateCount", "excusedCount", "createdAt", "updatedAt"]
+    },
+    "QuizQuestion": {
+      "title": "QuizQuestion",
+      "description": "Teacher-authored interactive multiple-choice question for class quizzes",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner teacher Firebase Auth UID"
+        },
+        "prompt": {
+          "type": "string",
+          "description": "Question prompt text"
+        },
+        "subject": {
+          "type": "string",
+          "description": "Subject or category label"
+        },
+        "options": {
+          "type": "array",
+          "description": "List of 2 to 4 answer options"
+        },
+        "correctIndex": {
+          "type": "integer",
+          "description": "Zero-based index of the correct answer option"
+        },
+        "points": {
+          "type": "integer",
+          "description": "Points awarded for answering correctly"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set on create via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated on every write via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": ["userId", "prompt", "subject", "options", "correctIndex", "points", "createdAt", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Stores the signed-in user's selected account role (TEACHER or STUDENT)",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["TEACHER", "STUDENT"],
+          "description": "Selected account type"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Optional display name"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set on create via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated on every write via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": ["userId", "role", "createdAt", "updatedAt"]
+    },
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Primary user document created once on first successful Google Sign-In under /users/{userId}",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "User display name from Google Auth"
+        },
+        "email": {
+          "type": "string",
+          "description": "User email address from Google Auth (immutable after create)"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["", "teacher", "student"],
+          "description": "Account role chosen after login (empty until selected, then teacher or student)"
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Profile photo URL from Google Auth (may be empty)"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set once on account creation (immutable)"
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Whether the account is active (true on create, immutable from client)"
+        }
+      },
+      "required": ["name", "email", "role", "photoUrl", "createdAt", "isActive"]
+    },
+    "StudentTask": {
+      "title": "StudentTask",
+      "description": "A personal study task or homework item authored by the student",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner student Firebase Auth UID"
+        },
+        "title": {
+          "type": "string",
+          "description": "Task or homework title"
+        },
+        "subject": {
+          "type": "string",
+          "description": "Related school subject"
+        },
+        "dueDate": {
+          "type": "string",
+          "description": "Optional due date label"
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["HIGH", "MEDIUM", "LOW"],
+          "description": "Task priority level"
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Whether the student completed this task"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set on create via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated on every write via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": ["userId", "title", "subject", "priority", "completed", "createdAt", "updatedAt"]
+    },
+    "Flashcard": {
+      "title": "Flashcard",
+      "description": "A personal review flashcard created by the student",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner student Firebase Auth UID"
+        },
+        "front": {
+          "type": "string",
+          "description": "Question or prompt side"
+        },
+        "back": {
+          "type": "string",
+          "description": "Answer or explanation side"
+        },
+        "subject": {
+          "type": "string",
+          "description": "Related school subject"
+        },
+        "mastered": {
+          "type": "boolean",
+          "description": "Whether the student mastered this card"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set on create via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated on every write via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": ["userId", "front", "back", "subject", "mastered", "createdAt", "updatedAt"]
+    },
+    "FocusSession": {
+      "title": "FocusSession",
+      "description": "A completed study focus timer session logged by the student",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner student Firebase Auth UID"
+        },
+        "minutes": {
+          "type": "integer",
+          "description": "Duration in minutes completed"
+        },
+        "subject": {
+          "type": "string",
+          "description": "Optional subject label"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set on create via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": ["userId", "minutes", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Primary user account record created once on first login with name, email, role, photoUrl, createdAt, isActive"
+    },
+    "/users/{userId}/classrooms/{classroomId}": {
+      "schema": { "$ref": "#/entities/Classroom" },
+      "description": "Per-teacher classrooms collection"
+    },
+    "/users/{userId}/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "Per-teacher students across all classrooms"
+    },
+    "/users/{userId}/point_logs/{logId}": {
+      "schema": { "$ref": "#/entities/PointLog" },
+      "description": "Per-teacher point awards and deductions history"
+    },
+    "/users/{userId}/attendance/{recordId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Per-teacher daily classroom attendance records"
+    },
+    "/users/{userId}/questions/{questionId}": {
+      "schema": { "$ref": "#/entities/QuizQuestion" },
+      "description": "Per-teacher interactive quiz question bank"
+    },
+    "/users/{userId}/profile/{profileId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Selected account type and profile metadata for the user"
+    },
+    "/users/{userId}/student_tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/StudentTask" },
+      "description": "Per-student study tasks and assignments"
+    },
+    "/users/{userId}/student_cards/{cardId}": {
+      "schema": { "$ref": "#/entities/Flashcard" },
+      "description": "Per-student review flashcards"
+    },
+    "/users/{userId}/student_focus_sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/FocusSession" },
+      "description": "Per-student completed focus timer sessions"
+    }
+  }
+}
